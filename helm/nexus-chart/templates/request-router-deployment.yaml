@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-request-router
+spec:
+  replicas: {{ .Values.replicaCounts.requestRouter }}
+  selector:
+    matchLabels: { app: nexus-request-router }
+  template:
+    metadata:
+      labels: { app: nexus-request-router }
+    spec:
+      containers:
+        - name: request-router
+          image: "{{ .Values.images.registry }}/request-router:{{ .Values.imageTag }}"
+          ports:
+            - containerPort: 8083
+            - containerPort: 9093
+          envFrom:
+            - configMapRef: { name: nexus-config }
+          resources: {{- toYaml .Values.resources.requestRouter | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /health, port: 8083 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 8083 }
+            initialDelaySeconds: 10
+            periodSeconds: 5

@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package nexus;
+
+option java_multiple_files = true;
+option java_package = "com.nexus.proto";
+option java_outer_classname = "NexusProto";
+
+import "google/protobuf/empty.proto";
+
+message InferenceRequest {
+  string model_id = 1;
+  bytes input_data = 2;
+  string request_id = 3;
+  int64 timestamp = 4;
+}
+
+message InferenceResponse {
+  string request_id = 1;
+  bytes output_data = 2;
+  int64 latency_ms = 3;
+  string worker_id = 4;
+}
+
+message WorkerHeartbeat {
+  string worker_id = 1;
+  string model_id = 2;
+  int32 current_load = 3;
+  int64 timestamp = 4;
+}
+
+message RegistryQueryRequest {
+  string model_id = 1;
+}
+
+message RegistryQueryResponse {
+  string worker_id = 1;
+  string worker_address = 2;
+  int32 worker_port = 3;
+}
+
+service InferenceService {
+  rpc Infer(InferenceRequest) returns (InferenceResponse);
+}
+
+service RegistryService {
+  rpc RegisterWorker(WorkerHeartbeat) returns (google.protobuf.Empty);
+  rpc QueryWorker(RegistryQueryRequest) returns (RegistryQueryResponse);
+}
+
+service RouterService {
+  rpc RouteInference(InferenceRequest) returns (InferenceResponse);
+}

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-model-registry
+spec:
+  replicas: {{ .Values.replicaCounts.modelRegistry }}
+  selector:
+    matchLabels: { app: nexus-model-registry }
+  template:
+    metadata:
+      labels: { app: nexus-model-registry }
+    spec:
+      containers:
+        - name: model-registry
+          image: "{{ .Values.images.registry }}/model-registry:{{ .Values.imageTag }}"
+          ports:
+            - containerPort: 8082
+            - containerPort: 9092
+          envFrom:
+            - configMapRef: { name: nexus-config }
+            - secretRef: { name: nexus-secrets }
+          resources: {{- toYaml .Values.resources.modelRegistry | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /health, port: 8082 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 8082 }
+            initialDelaySeconds: 10
+            periodSeconds: 5

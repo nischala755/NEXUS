@@ -1,0 +1,39 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/timing.properties
+
+# Generated protobuf sources
+**/target/generated-sources/
+**/target/generated-test-sources/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+inference-worker/worker/generated/
+venv/
+env/
+*.egg-info/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and local environment
+*.log
+.env
+.env.*
+
+# Docker and runtime data
+mysql_data/
+models/*.onnx

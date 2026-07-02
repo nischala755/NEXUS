@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-metrics-service
+spec:
+  replicas: {{ .Values.replicaCounts.metricsService }}
+  selector:
+    matchLabels: { app: nexus-metrics-service }
+  template:
+    metadata:
+      labels: { app: nexus-metrics-service }
+    spec:
+      containers:
+        - name: metrics-service
+          image: "{{ .Values.images.registry }}/metrics-service:{{ .Values.imageTag }}"
+          ports:
+            - containerPort: 8085
+          resources: {{- toYaml .Values.resources.metricsService | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /health, port: 8085 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 8085 }
+            initialDelaySeconds: 10
+            periodSeconds: 5

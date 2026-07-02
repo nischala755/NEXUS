@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-inference-worker
+spec:
+  type: ClusterIP
+  selector: { app: nexus-inference-worker }
+  ports:
+    - name: http
+      port: 8084
+      targetPort: 8084
+    - name: grpc
+      port: 9094
+      targetPort: 9094

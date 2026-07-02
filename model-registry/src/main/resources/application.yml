@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: model-registry
+  datasource:
+    url: jdbc:mysql://localhost:3306/nexus_registry
+    username: root
+    password: nexus
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 8082
+
+grpc:
+  server:
+    port: 9092
+
+registry:
+  worker:
+    default-address: localhost
+    default-port: 9094
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

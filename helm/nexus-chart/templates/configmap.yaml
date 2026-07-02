@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexus-config
+data:
+  REDIS_HOST: {{ .Values.env.redisHost | quote }}
+  REDIS_PORT: {{ .Values.env.redisPort | quote }}
+  ROUTER_REGISTRY_ADDRESS: "nexus-model-registry"
+  ROUTER_REGISTRY_PORT: "9092"
+  GATEWAY_ROUTER_ADDRESS: "nexus-request-router"
+  GATEWAY_ROUTER_PORT: "9093"
+  REGISTRY_ADDRESS: "nexus-model-registry"
+  REGISTRY_PORT: "9092"
+  MODEL_ID: {{ .Values.env.workerModelId | quote }}
+  MODEL_PATH: {{ .Values.env.workerModelPath | quote }}

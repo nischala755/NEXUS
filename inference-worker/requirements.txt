@@ -1,0 +1,7 @@
+grpcio==1.62.0
+grpcio-tools==1.62.0
+onnxruntime==1.17.1
+numpy==1.26.4
+fastapi==0.110.0
+uvicorn==0.29.0
+onnx==1.16.0

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-api-gateway
+spec:
+  replicas: {{ .Values.replicaCounts.apiGateway }}
+  selector:
+    matchLabels: { app: nexus-api-gateway }
+  template:
+    metadata:
+      labels: { app: nexus-api-gateway }
+    spec:
+      containers:
+        - name: api-gateway
+          image: "{{ .Values.images.registry }}/api-gateway:{{ .Values.imageTag }}"
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: nexus-config }
+            - secretRef: { name: nexus-secrets }
+          resources: {{- toYaml .Values.resources.apiGateway | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 5

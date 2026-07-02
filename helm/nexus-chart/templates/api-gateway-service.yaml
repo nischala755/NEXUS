@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-api-gateway
+spec:
+  type: LoadBalancer
+  selector: { app: nexus-api-gateway }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

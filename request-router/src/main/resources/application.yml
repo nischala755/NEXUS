@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: request-router
+
+server:
+  port: 8083
+
+grpc:
+  server:
+    port: 9093
+
+router:
+  registry:
+    address: localhost
+    port: 9092
+  batch:
+    maxSize: 16
+    maxWaitMs: 20
+  known:
+    models:
+      - resnet50
+      - tinytransformer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

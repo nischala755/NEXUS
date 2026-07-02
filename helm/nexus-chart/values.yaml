@@ -1,0 +1,44 @@
+imageTag: latest
+
+images:
+  registry: ghcr.io/YOUR_REPO
+
+replicaCounts:
+  apiGateway: 2
+  modelRegistry: 1
+  requestRouter: 2
+  inferenceWorker: 2
+  metricsService: 1
+
+resources:
+  apiGateway:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: 1000m, memory: 1Gi }
+  modelRegistry:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: 1000m, memory: 1Gi }
+  requestRouter:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: 1000m, memory: 1Gi }
+  inferenceWorker:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: 2000m, memory: 2Gi }
+  metricsService:
+    requests: { cpu: 150m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+env:
+  jwtSecret: bWluaW11bS0zMi1ieXRlLW5leHVzLWp3dC1oc21hYy1zZWNyZXQ=
+  dbUrl: jdbc:mysql://mysql:3306/nexus_registry
+  dbUsername: root
+  dbPassword: nexus
+  redisHost: redis
+  redisPort: "6379"
+  workerModelId: resnet50
+  workerModelPath: /models/model.onnx
+
+hpa:
+  inferenceWorker:
+    minReplicas: 2
+    maxReplicas: 6
+    cpuUtilization: 70

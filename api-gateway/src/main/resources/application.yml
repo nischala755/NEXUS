@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: api-gateway
+
+server:
+  port: 8080
+
+gateway:
+  jwt:
+    secret: bWluaW11bS0zMi1ieXRlLW5leHVzLWp3dC1oc21hYy1zZWNyZXQ=
+  router:
+    address: localhost
+    port: 9093
+
+redis:
+  host: localhost
+  port: 6379
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

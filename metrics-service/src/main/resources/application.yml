@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: metrics-service
+
+server:
+  port: 8085
+
+scrape:
+  targets:
+    - name: api-gateway
+      url: http://api-gateway:8080/actuator/prometheus
+    - name: model-registry
+      url: http://model-registry:8082/actuator/prometheus
+    - name: request-router
+      url: http://request-router:8083/actuator/prometheus
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
