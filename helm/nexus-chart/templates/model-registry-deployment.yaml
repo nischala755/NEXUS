@@ -21,10 +21,10 @@ spec:
             - secretRef: { name: nexus-secrets }
           resources: {{- toYaml .Values.resources.modelRegistry | nindent 12 }}
           livenessProbe:
-            httpGet: { path: /health, port: 8082 }
+            httpGet: { path: /actuator/health, port: 8082 }
             initialDelaySeconds: 30
             periodSeconds: 10
           readinessProbe:
-            httpGet: { path: /health, port: 8082 }
+            httpGet: { path: /actuator/health, port: 8082 }
             initialDelaySeconds: 10
             periodSeconds: 5

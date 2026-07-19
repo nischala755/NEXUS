@@ -1,0 +1,153 @@
+services:
+  - type: web
+    name: nexus-api-gateway
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: GATEWAY_JWT_SECRET
+        generateValue: true
+      - key: GATEWAY_ROUTER_ADDRESS
+        fromService:
+          type: pserv
+          name: nexus-request-router
+          property: host
+      - key: GATEWAY_ROUTER_PORT
+        value: "9093"
+      - key: REDIS_HOST
+        fromService:
+          type: pserv
+          name: nexus-redis
+          property: host
+      - key: REDIS_PORT
+        value: "6379"
+
+  - type: pserv
+    name: nexus-model-registry
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./model-registry/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: MYSQL_HOST
+        fromService:
+          type: pserv
+          name: nexus-mysql
+          property: host
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_DATABASE
+        value: nexus_registry
+      - key: SPRING_DATASOURCE_USERNAME
+        value: nexus
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromService:
+          type: pserv
+          name: nexus-mysql
+          envVarKey: MYSQL_PASSWORD
+      - key: REGISTRY_WORKER_DEFAULT_ADDRESS
+        fromService:
+          type: pserv
+          name: nexus-inference-worker
+          property: host
+      - key: REGISTRY_WORKER_DEFAULT_PORT
+        value: "9094"
+
+  - type: pserv
+    name: nexus-request-router
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./request-router/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ROUTER_REGISTRY_ADDRESS
+        fromService:
+          type: pserv
+          name: nexus-model-registry
+          property: host
+      - key: ROUTER_REGISTRY_PORT
+        value: "9092"
+
+  - type: pserv
+    name: nexus-inference-worker
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./inference-worker/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: WORKER_ID
+        value: worker-render-1
+      - key: MODEL_ID
+        value: resnet50
+      - key: MODEL_PATH
+        value: /models/model.onnx
+      - key: HTTP_PORT
+        value: "8084"
+      - key: WORKER_GRPC_PORT
+        value: "9094"
+      - key: REGISTRY_ADDRESS
+        fromService:
+          type: pserv
+          name: nexus-model-registry
+          property: host
+      - key: REGISTRY_PORT
+        value: "9092"
+
+  - type: pserv
+    name: nexus-metrics-service
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./metrics-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: API_GATEWAY_HOST
+        fromService:
+          type: web
+          name: nexus-api-gateway
+          property: host
+      - key: MODEL_REGISTRY_HOST
+        fromService:
+          type: pserv
+          name: nexus-model-registry
+          property: host
+      - key: REQUEST_ROUTER_HOST
+        fromService:
+          type: pserv
+          name: nexus-request-router
+          property: host
+
+  - type: pserv
+    name: nexus-mysql
+    runtime: image
+    plan: starter
+    region: singapore
+    image:
+      url: docker.io/library/mysql:8.0
+    envVars:
+      - key: MYSQL_DATABASE
+        value: nexus_registry
+      - key: MYSQL_USER
+        value: nexus
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+
+  - type: pserv
+    name: nexus-redis
+    runtime: image
+    plan: starter
+    region: singapore
+    image:
+      url: docker.io/library/redis:7-alpine

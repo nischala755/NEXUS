@@ -8,11 +8,11 @@ server:
 scrape:
   targets:
     - name: api-gateway
-      url: http://api-gateway:8080/actuator/prometheus
+      url: http://${API_GATEWAY_HOST:api-gateway}:8080/actuator/prometheus
     - name: model-registry
-      url: http://model-registry:8082/actuator/prometheus
+      url: http://${MODEL_REGISTRY_HOST:model-registry}:8082/actuator/prometheus
     - name: request-router
-      url: http://request-router:8083/actuator/prometheus
+      url: http://${REQUEST_ROUTER_HOST:request-router}:8083/actuator/prometheus
 
 management:
   endpoints:

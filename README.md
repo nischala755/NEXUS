@@ -66,8 +66,15 @@ pytest inference-worker/tests/
 Run locally with Docker Compose:
 
 ```bash
-docker-compose up --build
+mkdir -p models
+docker compose build inference-worker
+docker compose run --rm --no-deps -v "./scripts:/workspace/scripts" -v "./models:/workspace/models" \
+  --entrypoint python inference-worker /workspace/scripts/generate_demo_model.py
+docker compose up --build
 ```
+
+The generated model is a small identity model for smoke testing. Replace
+`models/model.onnx` with your production ONNX model before serving real traffic.
 
 The main services listen on:
 
@@ -202,6 +209,19 @@ helm upgrade --install nexus ./helm/nexus-chart \
 ```
 
 The chart creates deployments and services for all five NEXUS services. The API gateway is exposed as a `LoadBalancer`; internal services use `ClusterIP`. The inference worker has an HPA that scales from 2 to 6 replicas when CPU exceeds 70%.
+
+## Render Deployment
+
+The root `render.yaml` deploys the API gateway as the only public service and
+keeps the registry, router, inference worker, metrics service, MySQL, and Redis
+on Render's private network in Singapore.
+
+[Deploy NEXUS to Render](https://render.com/deploy?repo=https://github.com/nischala755/NEXUS)
+
+This architecture requires paid Render private-service instances and a 10 GB
+persistent disk for MySQL. Review the estimated monthly cost in Render before
+confirming Blueprint creation. The bundled ONNX model is an identity model for
+deployment smoke tests; replace it with your production model for real usage.
 
 ## Design Decisions
 

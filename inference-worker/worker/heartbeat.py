@@ -3,6 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from typing import Callable
+import logging
 
 import grpc
 
@@ -14,6 +15,8 @@ ensure_generated()
 
 import nexus_pb2  # noqa: E402
 import nexus_pb2_grpc  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 
 class HeartbeatSender:
@@ -42,7 +45,10 @@ class HeartbeatSender:
 
     def run(self) -> None:
         while not self._stop_event.is_set():
-            self.send_once()
+            try:
+                self.send_once()
+            except grpc.RpcError as exception:
+                logger.warning("Worker heartbeat failed; retrying: %s", exception.code())
             self.sleep_fn(self.interval_seconds)
 
     def send_once(self) -> None:

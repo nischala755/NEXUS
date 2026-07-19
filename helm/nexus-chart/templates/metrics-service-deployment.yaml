@@ -17,10 +17,10 @@ spec:
             - containerPort: 8085
           resources: {{- toYaml .Values.resources.metricsService | nindent 12 }}
           livenessProbe:
-            httpGet: { path: /health, port: 8085 }
+            httpGet: { path: /actuator/health, port: 8085 }
             initialDelaySeconds: 30
             periodSeconds: 10
           readinessProbe:
-            httpGet: { path: /health, port: 8085 }
+            httpGet: { path: /actuator/health, port: 8085 }
             initialDelaySeconds: 10
             periodSeconds: 5
